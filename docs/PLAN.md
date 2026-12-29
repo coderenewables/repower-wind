@@ -4,8 +4,8 @@ A web app for wind farm repowering. The user uploads an existing layout and desc
 turbine; the app returns the number of new turbines, their positions, the energy gain and a report.
 All calculation runs in the user's browser. There is no server.
 
-Status: plan, 2026-12-29. Nothing below is built yet. Figures marked *measured* were tested for
-this plan; figures marked *starting value* are placeholders the user can change in the app.
+Status: built, 2026-12-29. Figures marked *measured* were tested for this plan; figures marked
+*starting value* are placeholders the user can change in the app.
 
 ## 1. Decisions
 
@@ -110,12 +110,14 @@ houses": without setback data, the report says that setbacks were not checked.
    turbine gives a factor per turbine, spread over the site by distance. A correction beyond ±10 %
    (*starting value*) raises a warning. With none of these inputs, the atlas is used as it is.
 4. **Buildable area.** The site outline less the setbacks, with candidate positions on a grid of half
-   a rotor diameter.
+   a rotor diameter, or wider when a large site would have more than 8,000.
 5. **Number of turbines.** Add turbines one at a time, each at the best remaining position with wakes
    counted. This gives AEP against turbine count in one pass, and D2 picks the count.
 6. **Positions.** Improve that layout by simulated annealing from several starts, in parallel
    background workers. Then repeat for one turbine fewer and one more, to check the count.
-7. **Final AEP.** Recompute in full at finer wind directions, with wakes from neighbours and losses.
+7. **Final AEP.** Recompute in full with 72 directions and 0.5 m/s steps, with wakes from neighbours
+   and losses. The search uses 36 directions and 1 m/s, which is within 0.1 percentage points of
+   wake loss (*measured*).
 
 Every run takes a seed, so the same inputs give the same layout.
 
@@ -149,20 +151,35 @@ One topic per pull request, each tested on its own.
 | 3 | Wind data and its reader | matches the atlas's published numbers at test points on several continents |
 | 4 | Inputs: CSV, projection, turbine specs, power and thrust curves | power curve equals WattOdds' own code |
 | 5 | Wake kernel in the browser | AEP matches native, and PyWake, on shared cases |
-| 6 | Old farm model and calibration | recovers a known wind factor on a synthetic farm |
-| 7 | Site area, setbacks, candidates | an independent check finds no candidate inside a setback |
-| 8 | Turbine count and layout search | at least matches a regular grid layout; repeatable from a seed |
-| 9 | The page: upload, map, steps | full run in a real browser from a sample CSV |
-| 10 | Report and exports | a saved project reopens with the same results |
-| 11 | Website on GitHub Pages | published once the owner merges |
+| 6 | Neighbouring turbines from the list | the farm's own turbines are told apart from neighbours |
+| 7 | Old farm model and calibration | recovers a known wind factor on a synthetic farm |
+| 8 | Houses, roads, lines and water from OpenStreetMap | a failed or partial answer is never read as "no houses" |
+| 9 | Site area, setbacks, candidates | an independent check finds no candidate inside a setback |
+| 10 | Turbine count and layout search | at least matches regular grid layouts; repeatable from a seed |
+| 11 | The whole calculation | runs from a file to the result, and gives the same result from a saved project |
+| 12 | The page: upload, map, steps | full run in a real browser from a sample CSV |
+| 13 | Report and exports | prints; the exported layout can be read again |
+| 14 | A way round busy map servers | the query's export can be uploaded |
+| 15 | Website on GitHub Pages, tests on pull requests | published once the owner merges |
 
-Step 5 first needs two small additions to the kernel in its own repository: a WebAssembly build, and
-counting the energy of kept turbines, which it now treats only as wake sources.
+Step 5 needed two small additions to the kernel in its own repository: a WebAssembly build, and
+counting the energy of kept turbines, which it treated only as wake sources.
 
-## 9. Open points
+## 9. What was found while building
 
-| Point | Plan |
+| Point | Result |
 |---|---|
-| Search time in a browser | Measure in step 8 for 10, 25 and 50 turbines, and set the default effort from that |
-| Complex terrain | The atlas is not reliable there; warn when the site is steep |
-| Offshore sites | Not in the first version |
+| Time of a whole run in a browser | *Measured* in Chromium on 4 cores, "normal" search: 7 s for 10 new turbines, 28 s for 25 on 4 × 4 km, 118 s for 50 on 6 × 6 km. The "quick" search takes 51 s for those 50, with the same energy to 0.02 % |
+| Gain of the search over placing turbines one by one | 0.65 % more energy for 25 turbines |
+| Curves from basic specs | 2 to 4.5 % more energy than two real turbines' published curves |
+| Thrust derived from the power curve | Up to 0.17 too low near rated power for one turbine, which lowers the wake loss by about 0.3 percentage points on 25 turbines |
+| Setbacks | They decide more than the search. On the sample farm, 500 m to homes rules out 94 % of the site |
+| Public Overpass servers | Often refuse; hence the way round in step 14 |
+
+## 10. Open points
+
+| Point | State |
+|---|---|
+| Complex terrain | The atlas is not reliable there; the app warns when the wind varies a lot over the site |
+| Offshore sites | Not covered |
+| Wording of the kernel's notice (`app/wasm/LICENSE.md`) | To be checked by the owner |
