@@ -1,2 +1,2 @@
-# watt-odds
-Renewable Energy Uncertainty platform
+# repower-it
+wind farm repowering - made easy
