@@ -64,6 +64,17 @@ test("houses keep turbines away; turbines that stay are counted", async () => {
   near(r.new.totals.mw, r.new.turbines.length * 4.8 + 1.32, 1e-12);
 });
 
+test("when nothing fits, the reason is the right one", async () => {
+  // one turbine from the middle: the list knows the other nine, and they stand too near
+  const some = await run(sample({ turbines: turbines.slice(4, 5) }));
+  assert.equal(some.new.turbines.length, 0);
+  assert.ok(remarks(sample(), some).some((x) => /too near a neighbouring turbine/.test(x.text)));
+  const small = await run(sample({ exportMw: null }));
+  assert.equal(small.new.turbines.length, 1); // 6.6 MW hold one of 4.8 MW
+  const none = await run(sample({ exportMw: 4 }));
+  assert.ok(remarks(sample(), none).some((x) => /export limit leaves no room/.test(x.text)));
+});
+
 test("no run without the specs, and the reason in words", async () => {
   assert.deepEqual(problemsOf(sample()), []);
   const project = sample({ types: { V47: { kw: 660, rotor: 47, hub: null } } });

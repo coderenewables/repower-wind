@@ -244,7 +244,9 @@ export function remarks(project, r) {
   else if (!r.site.covered) add("warning", "The houses, roads, power lines and water were loaded for a smaller area than the site and distances now need. Load them again.");
   const share = sum(Object.values(r.site.blocked));
   if (share > 0.5) add("note", `The distances rule out ${(share * 100).toFixed(0)} % of the site (${ruledOut(r)}).`);
-  if (!r.new.turbines.length) add("warning", r.search.most < 1 ? "The export limit leaves no room for a new turbine." : "There is no position for a new turbine. Look at the site and the distances.");
+  if (!r.new.turbines.length) add("warning", r.search.most < 1 ? "The export limit leaves no room for a new turbine."
+    : r.search.candidates ? "Every position is too near a neighbouring turbine or one that stays, at this spacing. If the neighbours are part of your farm, add them to your file."
+      : "There is no position for a new turbine. Look at the site and the distances.");
   else if (r.search.stop === "space") add("note", "The site has no room for a further turbine at this spacing.");
   if (r.wind.spread > 0.25) add("warning", "The wind differs a lot across the site, a sign of steep ground. The atlas and the wake model are not reliable there.");
   if (r.wind.height > 200) add("warning", "The new hub height is above 200 m, where the atlas ends. The wind was carried on upwards.");

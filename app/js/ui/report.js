@@ -73,7 +73,7 @@ export function report(project, r) {
 
     part("Existing farm",
       table(["Turbine", "Type", "Given (MWh a year)", "Calculated", "Atlas wind (m/s)", "Corrected", "Lost to wakes", ""], r.old.turbines.map(row), [0, 1]),
-      h("p", { class: "hint" }, "“Calculated” is after wakes and other losses, with the corrected wind at hub height.")),
+      h("p", { class: "hint" }, `“Calculated” is after wakes and other losses, with the corrected wind at hub height.${p.afterLosses || c.from === "none" || c.from === "speed" ? "" : " The energy given is before other losses, so it is higher."}`)),
 
     part("Wind",
       h("div", { class: "pair" }, windRose(r.wind.freq), facts([
