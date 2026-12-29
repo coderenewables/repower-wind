@@ -1,0 +1,7 @@
+# Only these are served; everything else in the repository stays out of the website.
+/*
+!/index.html
+!/LICENSE
+!/app
+!/data
+!/samples
