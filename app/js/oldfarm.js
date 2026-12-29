@@ -2,7 +2,7 @@
 // model give the energy the farm really produces.
 
 import { densityFactor } from "./turbine.js";
-import { Farm, MWH_PER_KW, probabilities, spread } from "./wake.js";
+import { Farm, farmInput, MWH_PER_KW, probabilities, spread } from "./wake.js";
 
 const LIMITS = [0.5, 2]; // of the wind speed factor
 const SMOOTH = 250; // m, how near a turbine must be for its own factor to rule
@@ -19,10 +19,10 @@ export const scaled = (climate, factor) => ({
  */
 export function modelOldFarm(module, { old, neighbours = [], turbulence, cases }) {
   const density = old.reduce((s, t) => s + t.climate.density, 0) / old.length;
-  const farm = new Farm(module, {
+  const farm = new Farm(module, farmInput({
     turbine: old[0].turbine, candidates: [old[0]], turbulence, cases, density,
     fixed: [...old.map((t) => ({ ...t, counts: true })), ...neighbours],
-  });
+  }));
   farm.layout([-1]);
   const table = farm.power();
   farm.close();

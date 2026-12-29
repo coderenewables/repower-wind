@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { calibrate, factorField, modelOldFarm, scaled } from "../app/js/oldfarm.js";
 import { makeTurbine } from "../app/js/turbine.js";
-import { compile, Farm, flowCases, freeEnergy } from "../app/js/wake.js";
+import { compile, Farm, farmInput, flowCases, freeEnergy } from "../app/js/wake.js";
 
 const near = (a, b, rel, what = "") => assert.ok(Math.abs(a / b - 1) <= rel, `${what} ${a} against ${b}`);
 const sum = (v) => v.reduce((a, b) => a + b, 0);
@@ -25,10 +25,10 @@ const setup = { old, neighbours, turbulence: 0.1, cases };
 /** What a farm would really produce if the wind were `factors` times the atlas's: a separate run
  * of the wake kernel with the wind changed, not the shortcut that is tested. */
 function truth(factors) {
-  const farm = new Farm(module, {
+  const farm = new Farm(module, farmInput({
     turbine: types[0], candidates: old, turbulence: 0.1, cases, density: 1.204,
     fixed: [...old.map((t, i) => ({ ...t, climate: scaled(t.climate, factors[i]), counts: true })), ...neighbours],
-  });
+  }));
   farm.layout([-1]);
   const each = [...farm.each().fixed.slice(0, old.length)];
   farm.close();

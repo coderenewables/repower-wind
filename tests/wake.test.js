@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { makeTurbine, parseCurve } from "../app/js/turbine.js";
-import { compile, Farm, flowCases, freeEnergy, spread } from "../app/js/wake.js";
+import { compile, Farm, farmInput, flowCases, freeEnergy, spread } from "../app/js/wake.js";
 import { meanSpeed } from "../app/js/wind.js";
 
 const near = (a, b, rel, what = "") => assert.ok(Math.abs(a / b - 1) <= rel, `${what} ${a} against ${b}`);
@@ -16,9 +16,9 @@ const own = REF.turbines.filter((t) => t.type === 0);
 const old = REF.turbines.filter((t) => t.type === 1);
 const fixed = (counts) => old.map((t, i) => ({ x: t.x, y: t.y, turbine: types[1], climate: t.climate, counts: counts(i) }));
 const spare = [{ x: 1500, y: -1200 }, { x: 5200, y: 3300 }, { x: own[0].x + 100, y: own[0].y }].map((p) => ({ ...p, climate: own[0].climate }));
-const farm = (counts, spacing = null) => new Farm(module, {
+const farm = (counts, spacing = null) => new Farm(module, farmInput({
   turbine: types[0], candidates: [...own, ...spare], fixed: fixed(counts), turbulence: REF.turbulence, cases, spacing,
-});
+}));
 const slots = own.map((_, i) => i);
 const sum = (v) => v.reduce((a, b) => a + b, 0);
 
@@ -84,5 +84,5 @@ test("a climate keeps its mean speed on more directions", () => {
 
 test("input with a gap is refused", () => {
   const climate = own[0].climate;
-  assert.throws(() => new Farm(module, { turbine: types[0], candidates: [{ x: NaN, y: 0, climate }], turbulence: 0.1, cases }), /incomplete/);
+  assert.throws(() => farmInput({ turbine: types[0], candidates: [{ x: NaN, y: 0, climate }], turbulence: 0.1, cases }), /incomplete/);
 });
