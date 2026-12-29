@@ -72,9 +72,8 @@ theory. The report says which was used.
 | Data | Source | How it reaches the browser |
 |---|---|---|
 | Surrounding turbines | OpenStreetMap (ODbL) | Worldwide list saved in this repository, in 5° tiles |
-| Wind climate by direction | Global Wind Atlas 4 (CC BY 4.0) | Cells around known turbines, extracted once and saved here in tiles |
-| Wind variation within a site | Global Wind Atlas 4, 250 m layers | Same, if its licence and size allow (section 9) |
-| Elevation, for air density | AWS terrain tiles | Fetched live |
+| Mean wind speed on a 250 m grid, and air density | Global Wind Atlas 4 (CC BY 4.0) | Cells within 2 km of a known turbine, extracted once and saved here in tiles |
+| Spread of the wind over directions and speeds | Its Generalized Wind Climates (CC BY 4.0) | Same |
 | Houses, roads, lines, water | OpenStreetMap | Fetched live from Overpass, or uploaded as a file |
 
 **Turbine list.** Downloaded on 2026-12-29: 484,085 turbines, 6.5 MB compressed. OpenStreetMap's own
@@ -94,9 +93,7 @@ attribution, in its own folder. A script refreshes it, and the app shows its dat
 **Global Wind Atlas.** A web page cannot fetch it directly: the atlas refuses requests from other
 sites (*tested* in Chromium). The full archive is published by DTU under CC BY 4.0 and can be read in
 parts. For 55.0° N 9.0° E, the values read from the archive match the atlas's own file to its two
-decimals. About 108,000 cells hold a turbine, or 329,000 with a one-cell margin, from 2,274 archive
-tiles (roughly 8 GB to read, once). Outside those cells the user can upload a `.lib` file from the
-atlas's website.
+decimals. Outside the saved cells the user can upload a `.lib` file from the atlas's website.
 
 **Overpass.** Both public servers tried for this plan returned an error (504) for a site-sized query.
 The app tries several servers, then offers a file upload. It never reads a failed query as "no
@@ -104,8 +101,9 @@ houses": without setback data, the report says that setbacks were not checked.
 
 ## 5. Method
 
-1. **Wind.** Interpolate the wind climate in height and roughness to each position. The user picks
-   the roughness from described classes.
+1. **Wind.** The 250 m grid gives the mean speed at each position, with hills and roughness in it.
+   The wind climate of the atlas cell gives its spread over directions and speeds. So the user is not
+   asked for a roughness.
 2. **Old farm.** Model it with its own turbines and its neighbours, wakes included.
 3. **Calibrate.** Find the wind speed factor that makes the modelled old farm match reality, using
    the best input given: AEP per turbine, then farm P50, then wind speed per turbine. AEP per
@@ -137,8 +135,8 @@ cabling, cost or permits, and the report says so.
 ## 7. Privacy
 
 Uploaded files stay in the browser. Some requests show other servers roughly where the site is: map
-tiles, elevation tiles and the Overpass query. The app says so before the first one, and works
-without them (uploaded setbacks, typed elevation).
+tiles and the Overpass query. The app says so before the first one, and works without them (uploaded
+setbacks).
 
 ## 8. Build order
 
@@ -148,7 +146,7 @@ One topic per pull request, each tested on its own.
 |---|---|---|
 | 1 | This plan | agreed |
 | 2 | Turbine list, refresh script, licence notice | count matches OpenStreetMap; tiles load in a browser |
-| 3 | Wind data and its reader | matches the atlas's own files at test points on several continents |
+| 3 | Wind data and its reader | matches the atlas's published numbers at test points on several continents |
 | 4 | Inputs: CSV, projection, turbine specs, power and thrust curves | power curve equals WattOdds' own code |
 | 5 | Wake kernel in the browser | AEP matches native, and PyWake, on shared cases |
 | 6 | Old farm model and calibration | recovers a known wind factor on a synthetic farm |
@@ -165,8 +163,6 @@ counting the energy of kept turbines, which it now treats only as wake sources.
 
 | Point | Plan |
 |---|---|
-| 250 m layers: licence and size | Check before saving any in step 3. Without them the wind is uniform within an atlas cell (about 2.5 km), apart from the calibration, so the layout is driven by wakes and setbacks, not by hills |
-| Size of the wind data | About 107 MB uncompressed for 4 heights and 3 roughness classes at one byte a value; measure compressed size in step 3. GitHub Pages allows 1 GB |
 | Search time in a browser | Measure in step 8 for 10, 25 and 50 turbines, and set the default effort from that |
 | Complex terrain | The atlas is not reliable there; warn when the site is steep |
 | Offshore sites | Not in the first version |
