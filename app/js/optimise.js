@@ -13,12 +13,15 @@ export const EFFORT = {
   thorough: { name: "Thorough", moves: 2000, starts: 6 },
 };
 
-/** What a worker does. `setup`: {module, input, free, points, step}. */
+/** What a worker does. `setup`: {module, input} and, for a search, {free, points, step}. */
 export function makeRunner({ module, input, free, points, step }) {
   const farm = new Farm(module, input);
-  return (job, tell) => job.kind === "fill"
-    ? fill(farm, { free, ...job, tell })
-    : improve(farm, { points, step, ...job, tell });
+  return (job, tell) => {
+    if (job.kind === "fill") return fill(farm, { free, ...job, tell });
+    if (job.kind === "improve") return improve(farm, { points, step, ...job, tell });
+    farm.layout(job.slots); // "evaluate": one layout, in full
+    return { ...farm.each(), power: job.power ? farm.power() : null };
+  };
 }
 
 /** Runs jobs one after the other in this thread: for tests, and where there are no workers. */
