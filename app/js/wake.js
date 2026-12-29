@@ -71,68 +71,72 @@ const clampTo = (t, v) => Math.min(Math.max(v, t.cutIn), t.cutOut);
 /** Compiles the kernel's bytes; do it once and share the result with the workers. */
 export const compile = (bytes) => WebAssembly.compile(bytes);
 
+/**
+ * The kernel's input for a farm, as plain numbers that can be sent to a worker.
+ * - turbine: the type whose layout varies (from `makeTurbine`)
+ * - candidates [{x, y, climate}]: positions it may take, at least one
+ * - fixed [{x, y, turbine, climate, counts}]: turbines that stay where they are; those with
+ *   `counts` add to the energy, the others only cast wakes and need no `climate`
+ * - density: kg/m3 for fixed turbines without a climate
+ * - turbulence: ambient turbulence intensity
+ * - spacing {along, across, direction, fixedFactor} in m and degrees, or null
+ */
+export function farmInput({ turbine, candidates, fixed = [], density, turbulence, spacing = null, cases }) {
+  const types = [turbine, ...new Set(fixed.map((f) => f.turbine))];
+  const { wd, ws, edges } = cases;
+  const [L, K, C, F] = [wd.length, ws.length, candidates.length, fixed.length];
+  const tables = types.map(lookUp);
+  const G = tables[0].pw.length;
+  const counted = fixed.some((f) => f.counts);
+  const rad = Math.PI / 180;
+  const n = 16 + 2 * L + 2 * K + 1 + C * (3 + 3 * L) + L * K + types.length * (5 + 2 * G) + F * (5 + L * K * (counted ? 2 : 1));
+  const a = new Float64Array(n);
+  let at = 0;
+  const put = (values) => {
+    a.set(values, at);
+    at += values.length;
+  };
+  const s = spacing;
+  put([VERSION, L, K, C, F, types.length, G, turbine.hub, counted ? 1 : 0]);
+  put(s ? [1, s.along, s.across, s.direction, s.fixedFactor, 0, 0] : [0, 0, 0, 0, 0, 0, 0]);
+  put(wd.map((d) => Math.sin(d * rad)));
+  put(wd.map((d) => Math.cos(d * rad)));
+  put(ws);
+  put(edges);
+  put(candidates.map((c) => c.x));
+  put(candidates.map((c) => c.y));
+  // neighbouring candidates may share a climate object
+  const known = new Map();
+  const spreadOf = (c) => known.get(c) ?? known.set(c, spread(c, L)).get(c);
+  for (const name of ["freq", "A", "k"]) for (const c of candidates) put(spreadOf(c.climate)[name]);
+  put(candidates.map((c) => densityFactor(turbine, c.climate.density)));
+  at = a.fill(turbulence, at, at + L * K) && at + L * K;
+  for (const t of tables) {
+    put([t.rotor, t.step, t.below, t.above, t.idle]);
+    put(t.pw);
+    put(t.ct);
+  }
+  put(fixed.map((f) => f.x));
+  put(fixed.map((f) => f.y));
+  put(fixed.map((f) => f.turbine.hub));
+  put(fixed.map((f) => types.indexOf(f.turbine, 1)));
+  put(fixed.map((f) => densityFactor(f.turbine, f.climate?.density ?? density)));
+  at = a.fill(turbulence, at, at + F * L * K) && at + F * L * K;
+  if (counted)
+    for (const f of fixed) put(f.counts ? probabilities(spreadOf(f.climate), edges) : new Float64Array(L * K));
+  if (at !== n || a.some(Number.isNaN)) throw new Error("The farm's input is incomplete.");
+  return { data: a, fixed: F };
+}
+
 export class Farm {
   #x;
   #k;
 
-  /**
-   * @param module from `compile`
-   * @param turbine the type whose layout varies (from `makeTurbine`)
-   * @param candidates [{x, y, climate}]: positions it may take, at least one
-   * @param fixed [{x, y, turbine, climate, counts}]: turbines that stay where they are; those with
-   *   `counts` add to the energy, the others only cast wakes and need no `climate`
-   * @param density kg/m3 for fixed turbines without a climate
-   * @param turbulence ambient turbulence intensity
-   * @param spacing {along, across, direction, fixedFactor} in m and degrees, or null
-   */
-  constructor(module, { turbine, candidates, fixed = [], density, turbulence, spacing = null, cases }) {
+  /** `module` from `compile`, `input` from `farmInput`. */
+  constructor(module, input) {
     this.#x = new WebAssembly.Instance(module, {}).exports;
-    this.size = candidates.length;
-    this.fixed = fixed.length;
-    const types = [turbine, ...new Set(fixed.map((f) => f.turbine))];
-    const { wd, ws, edges } = cases;
-    const [L, K, C, F] = [wd.length, ws.length, candidates.length, fixed.length];
-    const tables = types.map(lookUp);
-    const G = tables[0].pw.length;
-    const counted = fixed.some((f) => f.counts);
-    const rad = Math.PI / 180;
-    const n = 16 + 2 * L + 2 * K + 1 + C * (3 + 3 * L) + L * K + types.length * (5 + 2 * G) + F * (5 + L * K * (counted ? 2 : 1));
-    const a = new Float64Array(n);
-    let at = 0;
-    const put = (values) => {
-      a.set(values, at);
-      at += values.length;
-    };
-    const s = spacing;
-    put([VERSION, L, K, C, F, types.length, G, turbine.hub, counted ? 1 : 0]);
-    put(s ? [1, s.along, s.across, s.direction, s.fixedFactor, 0, 0] : [0, 0, 0, 0, 0, 0, 0]);
-    put(wd.map((d) => Math.sin(d * rad)));
-    put(wd.map((d) => Math.cos(d * rad)));
-    put(ws);
-    put(edges);
-    put(candidates.map((c) => c.x));
-    put(candidates.map((c) => c.y));
-    // neighbouring candidates may share a climate object
-    const known = new Map();
-    const spreadOf = (c) => known.get(c) ?? known.set(c, spread(c, L)).get(c);
-    for (const name of ["freq", "A", "k"]) for (const c of candidates) put(spreadOf(c.climate)[name]);
-    put(candidates.map((c) => densityFactor(turbine, c.climate.density)));
-    at = a.fill(turbulence, at, at + L * K) && at + L * K;
-    for (const t of tables) {
-      put([t.rotor, t.step, t.below, t.above, t.idle]);
-      put(t.pw);
-      put(t.ct);
-    }
-    put(fixed.map((f) => f.x));
-    put(fixed.map((f) => f.y));
-    put(fixed.map((f) => f.turbine.hub));
-    put(fixed.map((f) => types.indexOf(f.turbine, 1)));
-    put(fixed.map((f) => densityFactor(f.turbine, f.climate?.density ?? density)));
-    at = a.fill(turbulence, at, at + F * L * K) && at + F * L * K;
-    if (counted)
-      for (const f of fixed) put(f.counts ? probabilities(spreadOf(f.climate), edges) : new Float64Array(L * K));
-    if (at !== n || a.some(Number.isNaN)) throw new Error("The farm's input is incomplete.");
-    this.#write(a);
+    this.fixed = input.fixed;
+    this.#write(input.data);
     this.#k = this.#x.create();
     if (!this.#k) throw new Error("The wake kernel refused the farm.");
   }
