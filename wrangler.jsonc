@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // A static site without a script. `.assetsignore` says which files of the repository are served.
+  "name": "repower-wind",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    // Must stay "none" (a plain 404): the app takes a missing tile for "no data here". With
+    // "single-page-application" it would get the home page instead.
+    "not_found_handling": "none"
+  },
+  "routes": [
+    { "pattern": "repower-it.coderenewables.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": true
+}

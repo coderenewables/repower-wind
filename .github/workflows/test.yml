@@ -32,6 +32,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npm install --no-save --no-package-lock --omit=dev playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser

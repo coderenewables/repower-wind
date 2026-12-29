@@ -72,6 +72,18 @@ python3 -m unittest discover -s tests   # the scripts and the data
 npm run test:browser                    # the page (needs Playwright with Chromium)
 ```
 
+### Publish
+
+The website is a Cloudflare Worker without a script: it only serves files. `wrangler.jsonc` holds its
+name and web address, `.assetsignore` says which files of this repository are served, and `_headers`
+adds two security headers.
+
+- **On every push to `main`:** in the Cloudflare dashboard, Workers & Pages > Create application >
+  GitHub, choose this repository, keep the name `repower-wind`, leave the build command empty and keep
+  the deploy command `npx wrangler deploy`.
+- **By hand:** `npm ci`, then `npx wrangler login` (once) and `npm run deploy`.
+- **Try it first:** `npm run dev` serves the site on your computer the way Cloudflare does.
+
 ## Licences
 
 | Part | Licence |

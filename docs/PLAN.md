@@ -160,7 +160,8 @@ One topic per pull request, each tested on its own.
 | 12 | The page: upload, map, steps | full run in a real browser from a sample CSV |
 | 13 | Report and exports | prints; the exported layout can be read again |
 | 14 | A way round busy map servers | the query's export can be uploaded |
-| 15 | Website on GitHub Pages, tests on pull requests | published once the owner merges |
+| 15 | Tests on pull requests | run on GitHub for every pull request |
+| 16 | Website on Cloudflare | only the files of the site are uploaded; a full run works on Cloudflare's local server |
 
 Step 5 needed two small additions to the kernel in its own repository: a WebAssembly build, and
 counting the energy of kept turbines, which it treated only as wake sources.
