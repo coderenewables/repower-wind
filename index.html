@@ -2,41 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WindSwap: wind farm repowering</title>
-<meta name="description" content="Plan the repowering of a wind farm: how many new turbines, where, and how much energy. Runs on your own computer.">
-<!-- The page may only talk to its own server, to OpenStreetMap's map images and to the three
-     Overpass servers. So the browser itself makes sure that uploaded files go nowhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="refresh" content="0; url=app/">
 <link rel="icon" href="app/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="app/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="app/css/app.css">
-<script src="app/vendor/leaflet/leaflet.js" defer></script>
-<script src="app/js/main.js" type="module"></script>
 </head>
-<body>
-<header class="top">
-  <span class="brand"><img src="app/icon.svg" width="30" height="30" alt=""><span>Wind<b>Swap</b></span></span>
-  <span class="brand-sub">wind farm repowering</span>
-  <span class="grow"></span>
-  <span id="actions"></span>
-</header>
-<main id="main" class="start">
-  <div id="steps" class="steps"></div>
-  <div class="side">
-    <div id="map-box" class="map-box" hidden>
-      <div id="map" class="map" role="region" aria-label="Map of the farm"></div>
-      <div id="map-tools" class="map-tools"></div>
-    </div>
-    <div id="legend" class="legend" hidden></div>
-    <div id="result" class="result" aria-live="polite"></div>
-  </div>
-</main>
-<div id="report" hidden></div>
-<noscript><p class="note">This app needs JavaScript.</p></noscript>
-<footer class="foot">
-  <p>Uploaded files stay on this computer. Wind: <a href="https://doi.org/10.11583/DTU.28955267.v1">Global Wind Atlas 4</a>, DTU, CC BY 4.0. Turbines, houses, roads: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. A first study, not a yield assessment.</p>
-</footer>
-</body>
+<body><p><a href="app/">Open WindSwap</a></p></body>
 </html>

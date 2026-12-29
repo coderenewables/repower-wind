@@ -28,7 +28,7 @@ async function calculate(page, name = "Calculate") {
 const tile = (page, what) => page.locator(".tile", { hasText: what }).locator(".value").first().innerText();
 
 test("from the sample to a result, a change, and a saved project", async () => {
-  const { page, errors, asked, context } = await open(browser, server.url);
+  const { page, errors, asked, context } = await open(browser, server.app);
   await sample(page);
   assert.ok(!asked.some((u) => u.startsWith("https:")), "nothing outside is asked before the user wants it");
   await press(page, "Load from OpenStreetMap");
@@ -60,7 +60,7 @@ test("from the sample to a result, a change, and a saved project", async () => {
 });
 
 test("no house data: the app says so, before and after", async () => {
-  const { page, context } = await open(browser, server.url, { overpass: null });
+  const { page, context } = await open(browser, server.app, { overpass: null });
   await sample(page);
   await press(page, "Load from OpenStreetMap");
   await page.getByText("No server gave the map features").waitFor();
@@ -78,7 +78,7 @@ test("no house data: the app says so, before and after", async () => {
 });
 
 test("a site that grows after the houses were loaded is not called checked", async () => {
-  const { page, context } = await open(browser, server.url);
+  const { page, context } = await open(browser, server.app);
   await sample(page);
   await press(page, "Load from OpenStreetMap");
   await page.getByText("4 features from OpenStreetMap").waitFor();
@@ -90,7 +90,7 @@ test("a site that grows after the houses were loaded is not called checked", asy
 });
 
 test("a run can be stopped, and started again", async () => {
-  const { page, errors, context } = await open(browser, server.url);
+  const { page, errors, context } = await open(browser, server.app);
   await sample(page);
   await page.getByText("Spacing, turbulence and search").click();
   await page.locator("label", { hasText: /^Search/ }).locator("select").selectOption("thorough");
@@ -107,7 +107,7 @@ test("a run can be stopped, and started again", async () => {
 });
 
 test("a file of the user's own: nothing is filled in for them", async () => {
-  const { page, context } = await open(browser, server.url);
+  const { page, context } = await open(browser, server.app);
   // the sample first, so that its specs could leak into the next farm
   await sample(page);
   await press(page, "Change the file");
@@ -125,7 +125,7 @@ test("a file of the user's own: nothing is filled in for them", async () => {
 });
 
 test("the outline can be edited on the map", async () => {
-  const { page, errors, context } = await open(browser, server.url);
+  const { page, errors, context } = await open(browser, server.app);
   await sample(page);
   await press(page, "Edit the outline");
   await page.getByText("You changed the outline.").waitFor();
@@ -155,7 +155,7 @@ test("the outline can be edited on the map", async () => {
 });
 
 test("a phone shows everything without sideways scrolling", async () => {
-  const { page, errors, context } = await open(browser, server.url, { size: { width: 375, height: 740 }, scheme: "dark" });
+  const { page, errors, context } = await open(browser, server.app, { size: { width: 375, height: 740 }, scheme: "dark" });
   const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(await wide() <= 0);
   await press(page, "Try it with a sample");
