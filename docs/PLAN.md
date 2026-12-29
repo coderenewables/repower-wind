@@ -1,4 +1,4 @@
-# repower-it: plan
+# WindSwap: plan
 
 A web app for wind farm repowering. The user uploads an existing layout and describes the new
 turbine; the app returns the number of new turbines, their positions, the energy gain and a report.
@@ -162,6 +162,7 @@ One topic per pull request, each tested on its own.
 | 14 | A way round busy map servers | the query's export can be uploaded |
 | 15 | Tests on pull requests | run on GitHub for every pull request |
 | 16 | Website on Cloudflare | only the files of the site are uploaded; a full run works on Cloudflare's local server |
+| 17 | Name, logo and address: WindSwap, `windswap.coderenewables.com` | project files saved under the old name still open |
 
 Step 5 needed two small additions to the kernel in its own repository: a WebAssembly build, and
 counting the energy of kept turbines, which it treated only as wake sources.

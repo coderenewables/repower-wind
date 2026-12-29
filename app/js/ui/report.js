@@ -38,7 +38,7 @@ export function report(project, r) {
   return h("article", { class: "report" },
     h("header", {},
       h("h1", {}, p.name || "Repowering study"),
-      h("p", { class: "hint" }, `${p.name ? "Repowering study, " : ""}${r.calculated}. A first study made with repower-it, not a yield assessment.`),
+      h("p", { class: "hint" }, `${p.name ? "Repowering study, " : ""}${r.calculated}. A first study made with WindSwap, not a yield assessment.`),
       p.sample && h("p", { class: "hint" }, "This is the app's sample: real positions, invented energies.")),
     h("p", { class: "lead" }, chosen
       ? `${number(chosen)} new turbine${chosen > 1 ? "s" : ""} of ${number(p.future.kw / 1000, 1)} MW replace${chosen > 1 ? "" : "s"} ${gone === a.turbines ? `all ${number(gone)}` : `${number(gone)} of the ${number(a.turbines)}`} existing ones. The farm then produces ${number(b.aep / 1000, 1)} GWh a year instead of ${number(a.aep / 1000, 1)}, ${number(b.aep / a.aep, 1)} times as much.`

@@ -1,4 +1,4 @@
-# repower-it
+# WindSwap
 
 Wind farm repowering, made easy. Upload the turbines of an existing farm, name the new turbine, and
 get the number of new turbines, their positions, the energy gain and a report.

@@ -372,7 +372,7 @@ function draw() {
   const reading = on && state.report && state.result;
   $("main").hidden = reading;
   $("report").hidden = !reading;
-  document.title = reading ? fileName("repowering") : "repower-it: wind farm repowering";
+  document.title = reading ? fileName("repowering") : "WindSwap: wind farm repowering";
   if (reading) {
     put($("actions"), button("Back", act.closeReport), button("Print or save as PDF", () => print()));
     return put($("report"), report(project, state.result));
