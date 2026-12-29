@@ -65,8 +65,15 @@ test("no house data: the app says so, before and after", async () => {
   await press(page, "Load from OpenStreetMap");
   await page.getByText("No server gave the map features").waitFor();
   await page.getByText("Not checked yet").waitFor();
+
+  // the way round: the query to run elsewhere, and its export, whose tags are plain properties
+  await page.getByText("Get the features by hand").click();
+  assert.match(await page.getByLabel("Query for the map features").inputValue(), /^\[out:json\].*way\["building"\].*out geom qt;$/);
   await calculate(page);
   await page.getByText("Distances to houses, roads, power lines and water were not checked.").waitFor();
+  const house = { type: "Feature", properties: { "@id": "way/1", building: "house" }, geometry: { type: "Polygon", coordinates: [[[8.5545, 55.8225], [8.5547, 55.8225], [8.5547, 55.8227], [8.5545, 55.8225]]] } };
+  await page.locator('input[accept=".geojson,.json"]').setInputFiles({ name: "export.geojson", mimeType: "application/geo+json", buffer: Buffer.from(JSON.stringify({ type: "FeatureCollection", features: [house] })) });
+  await page.getByText(/1 features? from export.geojson.*1 homes/).waitFor();
   await context.close();
 });
 

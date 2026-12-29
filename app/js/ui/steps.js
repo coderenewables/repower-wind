@@ -126,6 +126,17 @@ export function neighboursCard({ project, state, act }) {
     numberField({ label: "Look as far as", unit: "km", value: p.reach, start: START.reach, set: (v) => { p.reach = v; act.changed(); act.surroundings(); } }), ...content.flat());
 }
 
+/** When the servers are busy: the same query, to run on a page of OpenStreetMap's community. */
+function byHand(query) {
+  const box = h("textarea", { readonly: true, rows: 4, "aria-label": "Query for the map features", onfocus: () => box.select() }, query);
+  return h("details", {}, h("summary", {}, "Get the features by hand"),
+    h("ol", { class: "hint" },
+      h("li", {}, "Copy this query. ", button("Copy", () => navigator.clipboard.writeText(query).catch(() => box.focus()), { class: "btn link" })),
+      h("li", {}, "Paste it at ", h("a", { href: "https://overpass-turbo.eu", target: "_blank", rel: "noopener" }, "overpass-turbo.eu"), " and press Run."),
+      h("li", {}, "Choose Export, then GeoJSON, download it, and upload the file here.")),
+    box);
+}
+
 export function siteCard({ project, state, act }) {
   const p = project;
   const f = p.features;
@@ -137,10 +148,11 @@ export function siteCard({ project, state, act }) {
     h("div", { class: "row" }, fileButton({ label: "Upload an outline", accept: ".geojson,.json,.kml", read: act.openOutline }), h("span", { class: "hint" }, "GeoJSON or KML. Or edit it on the map.")),
     state.outlineError && say("error", state.outlineError),
     h("div", { class: "type" }, h("h3", {}, "Houses, roads, power lines, water"),
-      f ? say("good", `${number(f.list.length)} features from ${f.source}${f.date ? `, as of ${f.date}` : ""}: ${Object.entries(counts).map(([k, v]) => `${number(v)} ${KINDS[k].name.toLowerCase()}`).join("; ")}.`)
+      f ? say("good", `${number(f.list.length)} ${f.list.length === 1 ? "feature" : "features"} from ${f.source}${f.date ? `, as of ${f.date}` : ""}: ${Object.entries(counts).map(([k, v]) => `${number(v)} ${KINDS[k].name.toLowerCase()}`).join("; ")}.`)
         : say("warning", "Not checked yet. Without this step, new turbines may be placed next to houses."),
       f && !featuresReach(p) && say("warning", "The site or a distance has grown since. Load them again, or the new part is not checked."),
       state.featureNote && say(state.featureNote.kind, state.featureNote.text),
+      state.featureNote?.query && byHand(state.featureNote.query),
       h("div", { class: "row" },
         button(f ? "Load again" : "Load from OpenStreetMap", act.loadFeatures, { disabled: Boolean(state.loading) }),
         fileButton({ label: "Upload a file", accept: ".geojson,.json", read: act.openFeatures }),
