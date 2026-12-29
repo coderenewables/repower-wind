@@ -1,6 +1,7 @@
 // The page: holds the project, redraws the form, the map and the result, and runs the calculation.
 
 import { DATA } from "./data.js";
+import { layoutCsv, layoutGeoJson } from "./exports.js";
 import { download, fromFile } from "./features.js";
 import { simplify } from "./geo.js";
 import { energyUnit, guessColumns, parseTable } from "./layout.js";
@@ -10,13 +11,14 @@ import { calculate, featureBox, findNeighbours, projectionOf, siteOf } from "./r
 import { candidates, readOutline, Setbacks } from "./site.js";
 import { button, h, put, save, say } from "./ui/dom.js";
 import { FarmMap, legend } from "./ui/map.js";
+import { report } from "./ui/report.js";
 import { resultCards } from "./ui/result.js";
 import { columnsCard, farmCard, futureCard, neighboursCard, rulesCard, siteCard, uploadCard } from "./ui/steps.js";
 import { compile } from "./wake.js";
 import { readLib } from "./wind.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { upload: null, neighbours: null, result: null, stale: false, running: null, error: null, loading: false, featureNote: null, outlineError: null, background: false, mode: "look", edits: 0 };
+const state = { upload: null, neighbours: null, result: null, stale: false, running: null, error: null, loading: false, featureNote: null, outlineError: null, background: false, mode: "look", edits: 0, report: false };
 let project = newProject();
 let map;
 let kernel;
@@ -73,13 +75,28 @@ const act = {
     }
   },
 
-  saveProject: () => save(`${(project.file || "project").replace(/\.\w+$/, "")}-repowering.json`, "application/json", writeProject(project, state.stale ? null : state.result)),
+  saveCsv: () => save(fileName("new-layout.csv"), "text/csv", layoutCsv(project, state.result)),
+  saveGeoJson: () => save(fileName("new-layout.geojson"), "application/geo+json", layoutGeoJson(project, state.result)),
+
+  openReport() {
+    state.report = true;
+    draw();
+    scrollTo(0, 0);
+  },
+
+  closeReport() {
+    state.report = false;
+    draw();
+    $("result").scrollIntoView({ block: "nearest" });
+  },
+
+  saveProject: () => save(fileName("repowering.json"), "application/json", writeProject(project, state.stale ? null : state.result)),
 
   startOver() {
     if (!confirm("Clear everything you entered?")) return;
     state.running?.cancel();
     project = newProject();
-    Object.assign(state, { upload: null, neighbours: null, result: null, stale: false, error: null, featureNote: null, outlineError: null, mode: "look" });
+    Object.assign(state, { upload: null, neighbours: null, result: null, stale: false, error: null, featureNote: null, outlineError: null, mode: "look", report: false });
     draw();
   },
 
@@ -180,6 +197,8 @@ const act = {
     act.changed();
   },
 };
+
+const fileName = (end) => `${(project.name || project.file.replace(/\.\w+$/, "") || "project").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "")}-${end}`;
 
 /** Features are kept in degrees, so that a project file can hold them. */
 function setFeatures(about, features, projection) {
@@ -338,7 +357,7 @@ function drawTools() {
 }
 
 function drawResult() {
-  put($("result"), ready() && state.result ? resultCards(project, state.result, { stale: state.stale }) : []);
+  put($("result"), ready() && state.result ? resultCards(project, state.result, { stale: state.stale, act }) : []);
 }
 
 /** After a change: all but the form, whose boxes would lose the cursor. */
@@ -350,6 +369,14 @@ function refresh() {
 
 function draw() {
   const on = ready();
+  const reading = on && state.report && state.result;
+  $("main").hidden = reading;
+  $("report").hidden = !reading;
+  document.title = reading ? fileName("repowering") : "repower-it: wind farm repowering";
+  if (reading) {
+    put($("actions"), button("Back", act.closeReport), button("Print or save as PDF", () => print()));
+    return put($("report"), report(project, state.result));
+  }
   put($("actions"), on && button("Save the project", act.saveProject), (on || state.upload) && button("Start over", act.startOver));
   $("main").classList.toggle("start", !on);
   $("map-box").hidden = !on;
@@ -365,5 +392,8 @@ function draw() {
   drawMap();
   drawResult();
 }
+
+// on paper there is nothing to click
+addEventListener("beforeprint", () => $("report").querySelectorAll("details").forEach((d) => { d.open = true; }));
 
 draw();

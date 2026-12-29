@@ -54,11 +54,25 @@ test("houses keep turbines away; turbines that stay are counted", async () => {
   const { toPlane } = projectionOf(project);
   const place = toPlane.bind(projectionOf(project));
   assert.ok(r.site.checked && r.site.blocked.homes > 0.1);
+  assert.ok(Math.abs(r.site.hectares / r.site.size + r.site.blocked.homes - 1) < 0.02);
+  const tight = { ...r, site: { ...r.site, blocked: { water: 0.02, homes: 0.6 } } };
+  assert.match(remarks(project, tight).map((x) => x.text).join(), /The distances rule out 62 % of the site \(homes.* 60.0 %; rivers and lakes 2.0 %\)/);
   for (const t of r.new.turbines) assert.ok(distance(place(t), place(at)) >= 400);
   assert.equal(r.new.kept.length, 2);
   assert.equal(r.search.most, 3); // 20 MW less the 1.32 MW that stay
   for (const k of r.new.kept) assert.ok(k.aep > 0 && k.aep !== k.before);
   near(r.new.totals.mw, r.new.turbines.length * 4.8 + 1.32, 1e-12);
+});
+
+test("when nothing fits, the reason is the right one", async () => {
+  // one turbine from the middle: the list knows the other nine, and they stand too near
+  const some = await run(sample({ turbines: turbines.slice(4, 5) }));
+  assert.equal(some.new.turbines.length, 0);
+  assert.ok(remarks(sample(), some).some((x) => /too near a neighbouring turbine/.test(x.text)));
+  const small = await run(sample({ exportMw: null }));
+  assert.equal(small.new.turbines.length, 1); // 6.6 MW hold one of 4.8 MW
+  const none = await run(sample({ exportMw: 4 }));
+  assert.ok(remarks(sample(), none).some((x) => /export limit leaves no room/.test(x.text)));
 });
 
 test("no run without the specs, and the reason in words", async () => {
