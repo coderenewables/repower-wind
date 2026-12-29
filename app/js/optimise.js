@@ -41,8 +41,8 @@ export function workerPool(setup, size) {
       if (data.tell) return slot.job?.tell?.(data.tell);
       const { job } = slot;
       slot.job = null;
-      if (data.error) job.reject(new Error(data.error));
-      else job.resolve(data.result);
+      if (data.error) job?.reject(new Error(data.error));
+      else job?.resolve(data.result);
       next();
     };
     worker.onerror = (e) => {
