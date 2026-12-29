@@ -54,6 +54,9 @@ test("houses keep turbines away; turbines that stay are counted", async () => {
   const { toPlane } = projectionOf(project);
   const place = toPlane.bind(projectionOf(project));
   assert.ok(r.site.checked && r.site.blocked.homes > 0.1);
+  assert.ok(Math.abs(r.site.hectares / r.site.size + r.site.blocked.homes - 1) < 0.02);
+  const tight = { ...r, site: { ...r.site, blocked: { water: 0.02, homes: 0.6 } } };
+  assert.match(remarks(project, tight).map((x) => x.text).join(), /The distances rule out 62 % of the site \(homes.* 60.0 %; rivers and lakes 2.0 %\)/);
   for (const t of r.new.turbines) assert.ok(distance(place(t), place(at)) >= 400);
   assert.equal(r.new.kept.length, 2);
   assert.equal(r.search.most, 3); // 20 MW less the 1.32 MW that stay

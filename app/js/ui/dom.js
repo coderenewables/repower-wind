@@ -51,6 +51,11 @@ export function numberField({ label, unit, value, set, scale = 1, start, placeho
   return h("label", { class: "field" }, label, h("span", { class: "in" }, input, unit && h("span", { class: "unit" }, unit)), tag, hint && h("span", { class: "hint" }, hint));
 }
 
+export function textField(label, value, set, placeholder) {
+  const input = h("input", { type: "text", value, placeholder, onchange: () => set(input.value.trim()) });
+  return h("label", { class: "field" }, label, input);
+}
+
 export function selectField({ label, value, options, set }) {
   const select = h("select", { onchange: () => set(select.value) },
     options.map(([v, text]) => h("option", { value: v, selected: String(v) === String(value) }, text)));

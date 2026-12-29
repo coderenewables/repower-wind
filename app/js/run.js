@@ -1,7 +1,8 @@
 // The calculation from the project to the result: wind, old farm, calibration, buildable area,
 // layout search, final energy. No page code here, so it also runs in Node.
 
-import { boundsOf, Projection } from "./geo.js";
+import { area as areaOf, boundsOf, Projection } from "./geo.js";
+import { KINDS } from "./features.js";
 import { groupNeighbours, sortNeighbours, turbinesIn, wakeSources } from "./neighbours.js";
 import { calibrate, factorField, oldFarmInput, oldFarmModel, scaled } from "./oldfarm.js";
 import { optimise } from "./optimise.js";
@@ -210,7 +211,7 @@ export async function calculate(project, { module, makePool, tell = () => {} }) 
     new: { turbines: newResult, kept, totals: totals([...newResult, ...kept]) },
     calibration: { from: fit.from, mean: sum(fit.factors) / fit.factors.length, low: Math.min(...fit.factors), high: Math.max(...fit.factors) },
     search: { stop: found.stop, most, limit, curve: found.curve, checked: found.checked, candidates: spots.length, step: area.step, lost: area.points.length - spots.length },
-    site: { polygons: site.map((r) => r.map((ring) => ring.map((p) => projection.toMap(p)))), hectares: area.hectares, blocked: area.blocked, checked: Boolean(setbacks), covered: featuresReach(project), source: project.features?.source ?? null, date: project.features?.date ?? null },
+    site: { polygons: site.map((r) => r.map((ring) => ring.map((p) => projection.toMap(p)))), size: sum(site.map(areaOf)) / 1e4, hectares: area.hectares, blocked: area.blocked, checked: Boolean(setbacks), covered: featuresReach(project), source: project.features?.source ?? null, date: project.features?.date ?? null },
     spacing,
     wind: { source: project.lib ? "file" : "atlas", speed: middle.speed, density: middle.density, freq: [...rose.freq], height: future.hub, spread: steep },
     curves: {
@@ -225,6 +226,11 @@ export async function calculate(project, { module, makePool, tell = () => {} }) 
   };
 }
 
+/** The part of the site that each distance rules out, largest first; a place ruled out by several
+ * counts for one of them. */
+export const ruledOut = (r) => Object.entries(r.site.blocked).sort((a, b) => b[1] - a[1]).filter(([, v]) => v >= 0.0005)
+  .map(([k, v]) => `${KINDS[k].name.toLowerCase()} ${(v * 100).toFixed(1)} %`).join("; ");
+
 /** What the reader of a result must know, as sentences: {level: "warning" | "note", text}. */
 export function remarks(project, r) {
   const out = [];
@@ -236,6 +242,8 @@ export function remarks(project, r) {
   if (c.high - c.low > 0.2) add("warning", `The wind correction runs from ${pc(c.low - 1)} to ${pc(c.high - 1)} between turbines. Some of the given values may be wrong.`);
   if (!r.site.checked) add("warning", "Distances to houses, roads, power lines and water were not checked.");
   else if (!r.site.covered) add("warning", "The houses, roads, power lines and water were loaded for a smaller area than the site and distances now need. Load them again.");
+  const share = sum(Object.values(r.site.blocked));
+  if (share > 0.5) add("note", `The distances rule out ${(share * 100).toFixed(0)} % of the site (${ruledOut(r)}).`);
   if (!r.new.turbines.length) add("warning", r.search.most < 1 ? "The export limit leaves no room for a new turbine." : "There is no position for a new turbine. Look at the site and the distances.");
   else if (r.search.stop === "space") add("note", "The site has no room for a further turbine at this spacing.");
   if (r.wind.spread > 0.25) add("warning", "The wind differs a lot across the site, a sign of steep ground. The atlas and the wake model are not reliable there.");

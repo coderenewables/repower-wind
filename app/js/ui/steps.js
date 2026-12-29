@@ -6,7 +6,7 @@ import { EFFORT } from "../optimise.js";
 import { exportLimit, START, typesOf } from "../project.js";
 import { featuresReach } from "../run.js";
 import { parseCurve } from "../turbine.js";
-import { button, check, fileButton, h, number, numberField, say, selectField } from "./dom.js";
+import { button, check, fileButton, h, number, numberField, say, selectField, textField } from "./dom.js";
 
 const card = (no, title, ...content) => h("section", { class: "card" }, h("div", { class: "step-head" }, h("span", { class: "step-no" }, no), h("h2", {}, title)), ...content);
 const FIELDS = [["id", "Turbine ID"], ["type", "Turbine type"], ["lat", "Latitude"], ["lon", "Longitude"], ["x", "Easting (m)"], ["y", "Northing (m)"], ["aep", "Annual energy"], ["speed", "Wind speed (m/s)"]];
@@ -83,6 +83,7 @@ export function farmCard({ project, act }) {
   const total = p.turbines.reduce((s, t) => s + (t.aep ?? 0), 0);
   return card("1", "Existing farm",
     h("div", { class: "row" }, h("span", {}, `${number(p.turbines.length)} turbines from ${p.file || "the project"}`), button("Change the file", act.changeLayout, { class: "btn link" })),
+    textField("Name of the farm", p.name, (v) => { p.name = v; act.changed(); }, "For the report"),
     p.sample && say("", "A sample: ten real positions in Denmark, from OpenStreetMap, with invented energies."),
     typesOf(p).map((name) => h("div", { class: "type" },
       h("h3", {}, `${name} (${p.turbines.filter((t) => t.type === name).length})`), specs((p.types[name] ??= { kw: null, rotor: null, hub: null, curve: null }), act))),
@@ -99,8 +100,7 @@ export function farmCard({ project, act }) {
 
 export const futureCard = ({ project, act }) => {
   const f = project.future;
-  const name = h("input", { type: "text", value: f.name, placeholder: "New turbine", onchange: () => { f.name = name.value.trim(); act.changed(); } });
-  return card("2", "New turbine", h("label", { class: "field" }, "Name", name), specs(f, act));
+  return card("2", "New turbine", textField("Name", f.name, (v) => { f.name = v; act.changed(); }, "New turbine"), specs(f, act));
 };
 
 export function neighboursCard({ project, state, act }) {
