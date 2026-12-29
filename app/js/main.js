@@ -2,7 +2,7 @@
 
 import { DATA } from "./data.js";
 import { layoutCsv, layoutGeoJson } from "./exports.js";
-import { download, fromFile } from "./features.js";
+import { download, fromFile, query } from "./features.js";
 import { simplify } from "./geo.js";
 import { energyUnit, guessColumns, parseTable } from "./layout.js";
 import { workerPool } from "./optimise.js";
@@ -140,20 +140,20 @@ const act = {
 
   async loadFeatures() {
     const projection = projectionOf(project);
-    const note = (kind, text) => {
-      state.featureNote = text && { kind, text };
+    const box = featureBox(project, 300);
+    const note = (kind, text, more) => {
+      state.featureNote = text && { kind, text, ...more };
       drawSteps();
     };
     state.loading = true;
     try {
       const asked = project;
-      const box = featureBox(project, 300);
       const got = await download(box, projection, { tell: (t) => note("", t) });
       if (asked !== project) return; // another farm by now
       setFeatures({ source: "OpenStreetMap", date: got.date, box }, got.features, projection);
       note();
     } catch (e) {
-      note("error", e.message);
+      note("error", e.message, { query: query(box) });
     } finally {
       state.loading = false;
       drawSteps();
