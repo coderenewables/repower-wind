@@ -161,3 +161,26 @@ export function clusters(points, reach) {
   }
   return out;
 }
+
+/** A closed ring with fewer corners, none further than `off` metres from the old line
+ * (Douglas-Peucker, started from the two corners furthest apart). */
+export function simplify(ring, off) {
+  if (ring.length < 5) return ring;
+  const far = (from) => ring.reduce((b, p, i) => (distance(p, from) > distance(ring[b], from) ? i : b), 0);
+  const a = far(ring[0]);
+  const b = far(ring[a]);
+  const [i, j] = [Math.min(a, b), Math.max(a, b)];
+  const thin = (line) => {
+    if (line.length < 3) return line;
+    const [s, e] = [line[0], line.at(-1)];
+    let top = 0;
+    let at = 0;
+    line.forEach((p, q) => {
+      const d = toSegment2(p, s, e);
+      if (d > top) [top, at] = [d, q];
+    });
+    return top <= off * off ? [s, e] : [...thin(line.slice(0, at + 1)).slice(0, -1), ...thin(line.slice(at))];
+  };
+  const out = [...thin(ring.slice(i, j + 1)).slice(0, -1), ...thin([...ring.slice(j), ...ring.slice(0, i + 1)]).slice(0, -1)];
+  return out.length < 3 ? ring : out;
+}

@@ -23,16 +23,20 @@ export const newProject = () => ({
   version: VERSION,
   name: "",
   file: "",
+  sample: false, // the layout is the app's sample, whose energies are invented
   turbines: [], // [{id, lat, lon, type, speed, aep}]
   keep: [], // IDs of old turbines that stay
   types: {}, // {[type]: {kw, rotor, hub, curve}}, curve as text or null
+  speedHeight: null, // m, of the wind speeds given per turbine; null: hub height
   total: null, // MWh a year of the farm, when not given per turbine
   afterLosses: true, // whether the given energy is after all losses
   future: { name: "", kw: null, rotor: null, hub: null, curve: null },
   answers: {}, // specs of neighbours: {[group key]: {kw, rotor, hub}}
   outline: null, // the site: polygons of {lat, lon}, or null for a buffer around the farm
   distances: Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v.distance])),
-  features: null, // {source, date, list} of map features in degrees, or null when not known
+  // map features in degrees: {source, date, box, list}, or null when not known. `box` is the area
+  // they were loaded for, null for an uploaded file
+  features: null,
   lib: null, // {name, text, roughness, density} of an uploaded wind climate
   exportMw: null, // null: the power of the old farm
   direction: null, // degrees, null: the prevailing wind
@@ -58,9 +62,10 @@ export function problemsOf(project) {
   const missing = missingSpecs(p.future);
   if (missing.length) out.push(`New turbine: enter the ${missing.join(", ")}.`);
   const inRange = (v, lo, hi, what) => {
-    if (!(v >= lo && v <= hi)) out.push(`${what} must be between ${lo} and ${hi}.`);
+    if (typeof v !== "number" || !(v >= lo && v <= hi)) out.push(`${what} must be between ${lo} and ${hi}.`);
   };
   if (p.total !== null) inRange(p.total, 1, 1e8, "The farm's annual energy (MWh)");
+  if (p.speedHeight !== null) inRange(p.speedHeight, 5, 300, "The height of the wind speeds (m)");
   if (p.exportMw !== null) inRange(p.exportMw, 0.1, 10000, "The export limit (MW)");
   if (p.direction !== null) inRange(p.direction, 0, 360, "The direction of the spacing");
   inRange(p.buffer, 0, 5000, "The buffer (m)");
@@ -71,6 +76,10 @@ export function problemsOf(project) {
   inRange(p.turbulence, 0.02, 0.4, "The turbulence intensity");
   inRange(p.oldLosses, 0, 0.6, "The losses of the existing farm");
   inRange(p.newLosses, 0, 0.6, "The losses of the new farm");
+  if (p.lib) {
+    inRange(p.lib.roughness, 0.0001, 3, "The roughness length (m)");
+    inRange(p.lib.density, 0.7, 1.5, "The air density (kg/m³)");
+  }
   for (const [k, v] of Object.entries(p.distances)) inRange(v, 0, 5000, `The distance to ${KINDS[k].name.toLowerCase()} (m)`);
   return out;
 }

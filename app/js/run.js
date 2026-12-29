@@ -45,11 +45,20 @@ export function siteOf(project, projection = projectionOf(project)) {
     : outlineAround(project.turbines.map((t) => projection.toPlane(t)), project.buffer);
 }
 
-/** The box, in degrees, of map features that can matter to the site. */
-export function featureBox(project) {
+/** The box, in degrees, of map features that can matter to the site, and `margin` metres more. */
+export function featureBox(project, margin = 0) {
   const projection = projectionOf(project);
   const corners = siteOf(project, projection).flat(2).map((p) => projection.toMap(p));
-  return boundsOf(corners, Math.max(0, ...Object.values(project.distances)) / 1000);
+  return boundsOf(corners, (Math.max(0, ...Object.values(project.distances)) + margin) / 1000);
+}
+
+/** Whether the loaded features reach far enough for the site and distances as they are now. An
+ * uploaded file does not say which area it covers, so it counts as enough. */
+export function featuresReach(project) {
+  const has = project.features?.box;
+  if (!has) return Boolean(project.features);
+  const need = featureBox(project);
+  return has.south <= need.south && has.north >= need.north && has.west <= need.west && has.east >= need.east;
 }
 
 /** The turbines around the farm, sorted and grouped. */
@@ -118,7 +127,7 @@ export async function calculate(project, { module, makePool, tell = () => {} }) 
   const given = old.every((t) => t.aep > 0) ? old.map((t) => t.aep) : null;
   const speeds = old.every((t) => t.speed > 0) ? old.map((t) => t.speed) : null;
   const fit = calibrate(model, {
-    aep: given, total: project.total, speeds, modelled: old.map((t) => t.climate.speed),
+    aep: given, total: project.total, speeds, modelled: old.map((t) => wind.at(t.lat, t.lon, project.speedHeight ?? t.turbine.hub).speed),
     losses: project.afterLosses ? project.oldLosses : 0, names: old.map((t) => t.id),
   });
   if (!fit.factors) throw new InputError(`${fit.problems.join(" ")} Check the energy, its unit and the turbine specs.`);
@@ -201,7 +210,7 @@ export async function calculate(project, { module, makePool, tell = () => {} }) 
     new: { turbines: newResult, kept, totals: totals([...newResult, ...kept]) },
     calibration: { from: fit.from, mean: sum(fit.factors) / fit.factors.length, low: Math.min(...fit.factors), high: Math.max(...fit.factors) },
     search: { stop: found.stop, most, limit, curve: found.curve, checked: found.checked, candidates: spots.length, step: area.step, lost: area.points.length - spots.length },
-    site: { polygons: site.map((r) => r.map((ring) => ring.map((p) => projection.toMap(p)))), hectares: area.hectares, blocked: area.blocked, checked: Boolean(setbacks) },
+    site: { polygons: site.map((r) => r.map((ring) => ring.map((p) => projection.toMap(p)))), hectares: area.hectares, blocked: area.blocked, checked: Boolean(setbacks), covered: featuresReach(project), source: project.features?.source ?? null, date: project.features?.date ?? null },
     spacing,
     wind: { source: project.lib ? "file" : "atlas", speed: middle.speed, density: middle.density, freq: [...rose.freq], height: future.hub, spread: steep },
     curves: {
@@ -226,14 +235,15 @@ export function remarks(project, r) {
   else if (Math.abs(c.mean - 1) > 0.1) add("warning", `The wind speed had to be changed by ${pc(c.mean - 1)} to match the existing farm. Check the energy, its losses, the hub heights and the power curves.`);
   if (c.high - c.low > 0.2) add("warning", `The wind correction runs from ${pc(c.low - 1)} to ${pc(c.high - 1)} between turbines. Some of the given values may be wrong.`);
   if (!r.site.checked) add("warning", "Distances to houses, roads, power lines and water were not checked.");
+  else if (!r.site.covered) add("warning", "The houses, roads, power lines and water were loaded for a smaller area than the site and distances now need. Load them again.");
   if (!r.new.turbines.length) add("warning", r.search.most < 1 ? "The export limit leaves no room for a new turbine." : "There is no position for a new turbine. Look at the site and the distances.");
   else if (r.search.stop === "space") add("note", "The site has no room for a further turbine at this spacing.");
   if (r.wind.spread > 0.25) add("warning", "The wind differs a lot across the site, a sign of steep ground. The atlas and the wake model are not reliable there.");
   if (r.wind.height > 200) add("warning", "The new hub height is above 200 m, where the atlas ends. The wind was carried on upwards.");
   if (r.search.lost) add("note", `${r.search.lost} possible positions have no wind data and were left out.`);
   const missing = sum(r.neighbours.leftOut.map((g) => g.count));
-  if (missing) add("warning", `${missing} neighbouring turbines were left out because their specs are not known. Their wakes are missing in both energies.`);
-  if (r.neighbours.unsure.length) add("note", `${r.neighbours.unsure.length} listed turbines stand 50 to 200 m from one of yours. They count as neighbours; check that they are not your own.`);
+  if (missing) add("warning", `${missing} neighbouring ${missing === 1 ? "turbine was" : "turbines were"} left out: specs not known. Wakes from there are missing in both energies.`);
+  if (r.neighbours.unsure.length) add("note", `${r.neighbours.unsure.length} of the neighbouring turbines stand 50 to 200 m from one of yours. Check that they are not your own.`);
   if ([r.curves.new, ...Object.values(r.curves.old)].some((x) => x.power === "basic specs")) add("note", "At least one power curve was made from rated power and rotor diameter. For two real turbines such a curve gave 2 to 5 % more energy than the published one.");
   return out;
 }
