@@ -12,20 +12,19 @@ export const scaled = (climate, factor) => ({
   ...climate, speed: climate.speed * factor, A: climate.A.map((v) => v * factor),
 });
 
+/** The wake kernel's input for the farm. `old`: [{x, y, turbine, climate}]; `neighbours` as from
+ * `wakeSources`. The kernel's own slot stays empty (layout [-1]). */
+export const oldFarmInput = ({ old, neighbours = [], turbulence, cases }) => farmInput({
+  turbine: old[0].turbine, candidates: [old[0]], turbulence, cases,
+  density: old.reduce((s, t) => s + t.climate.density, 0) / old.length,
+  fixed: [...old.map((t) => ({ ...t, counts: true })), ...neighbours],
+});
+
 /**
- * Models the farm once. `old`: [{x, y, turbine, climate}]; `neighbours` as from `wakeSources`.
- * Wakes depend on the wind speed bin but not on how often it blows, so this one calculation
- * serves every wind speed factor.
+ * The farm's energy at any wind speed factor, from `Farm.power()` for the input above. Wakes
+ * depend on the wind speed bin but not on how often it blows, so one calculation serves all.
  */
-export function modelOldFarm(module, { old, neighbours = [], turbulence, cases }) {
-  const density = old.reduce((s, t) => s + t.climate.density, 0) / old.length;
-  const farm = new Farm(module, farmInput({
-    turbine: old[0].turbine, candidates: [old[0]], turbulence, cases, density,
-    fixed: [...old.map((t) => ({ ...t, counts: true })), ...neighbours],
-  }));
-  farm.layout([-1]);
-  const table = farm.power();
-  farm.close();
+export function oldFarmModel(table, { old, cases }) {
   const n = cases.wd.length * cases.ws.length;
   const climates = old.map((t) => spread(t.climate, cases.wd.length));
   const at = (i, factor, of) => {
@@ -46,6 +45,15 @@ export function modelOldFarm(module, { old, neighbours = [], turbulence, cases }
     /** The same without wakes. */
     free: (i, factor = 1) => at(i, factor, (j, q) => free[j][q % cases.ws.length]),
   };
+}
+
+/** Both steps at once, in this thread. */
+export function modelOldFarm(module, setup) {
+  const farm = new Farm(module, oldFarmInput(setup));
+  farm.layout([-1]);
+  const table = farm.power();
+  farm.close();
+  return oldFarmModel(table, setup);
 }
 
 /** The factor at which the rising function `f` reaches `target`, or null outside the limits. */
