@@ -25,7 +25,7 @@ import urllib.request
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "turbines"
-AGENT = "repower-it data script"
+AGENT = "windswap data script"
 SERVERS = (
     "https://overpass-api.de/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",

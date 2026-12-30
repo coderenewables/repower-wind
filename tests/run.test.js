@@ -43,6 +43,7 @@ test("a farm from its file to the new layout, and back from a project file", asy
   const second = await run(again.project);
   assert.deepEqual(plain({ ...second, calculated: 0 }), plain({ ...r, calculated: 0 }));
   assert.throws(() => readProject("{}"), /not a project file/);
+  readProject(writeProject(project).replace("windswap", "repower-it")); // saved under the old name
 });
 
 test("houses keep turbines away; turbines that stay are counted", async () => {

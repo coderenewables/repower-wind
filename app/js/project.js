@@ -109,9 +109,10 @@ export function readProject(text) {
   } catch {
     throw new Error("This is not a project file.");
   }
-  if (data?.app !== "repower-it" || !data.project) throw new Error("This is not a project file.");
+  // "repower-it" was the name of the app before its first release
+  if (!["windswap", "repower-it"].includes(data?.app) || !data.project) throw new Error("This is not a project file.");
   if (data.project.version !== VERSION) throw new Error(`The project file is of version ${data.project.version}; this app reads version ${VERSION}.`);
   return { project: { ...newProject(), ...data.project }, result: data.result ?? null };
 }
 
-export const writeProject = (project, result = null) => JSON.stringify({ app: "repower-it", project, result });
+export const writeProject = (project, result = null) => JSON.stringify({ app: "windswap", project, result });

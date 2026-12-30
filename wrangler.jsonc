@@ -10,7 +10,7 @@
     "not_found_handling": "none"
   },
   "routes": [
-    { "pattern": "repower-it.coderenewables.com", "custom_domain": true }
+    { "pattern": "windswap.coderenewables.com", "custom_domain": true }
   ],
   "workers_dev": true,
   "preview_urls": true
