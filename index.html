@@ -2,9 +2,110 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WindSwap: wind farm repowering</title>
-<meta http-equiv="refresh" content="0; url=app/">
+<meta name="description" content="Plan the repowering of a wind farm: how many new turbines, where, and how much more energy. Free, and it runs in your browser.">
+<!-- No scripts, and nothing from other servers. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="app/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://windswap.coderenewables.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://windswap.coderenewables.com/">
+<meta property="og:title" content="WindSwap: wind farm repowering">
+<meta property="og:description" content="Fewer turbines, more energy: how many new turbines fit, where they should stand, and how much more they would make.">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="landing/landing.css">
 </head>
-<body><p><a href="app/">Open WindSwap</a></p></body>
+<body>
+<header class="wrap top">
+  <img src="app/icon.svg" width="40" height="40" alt="">
+  <div>
+    <div class="name">Wind<b>Swap</b></div>
+    <div class="mono">wind farm repowering · old farm to new</div>
+  </div>
+</header>
+
+<main>
+<section class="wrap hero">
+  <div class="pitch">
+    <p class="mono eyebrow">Repowering · Layout · Energy</p>
+    <h1><span>Fewer turbines.</span> <span>More energy.</span></h1>
+    <p class="lead"><b>WindSwap</b> plans the repowering of a wind farm. Give it the turbines you have and the new model you want. It finds how many fit, where they should stand and how much more energy they would make.</p>
+    <a class="go" href="app/">Open WindSwap <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p class="note">Free. Runs in your browser, so your files stay on your computer.</p>
+  </div>
+
+  <!-- The app's own sample. tests/browser/landing.test.js compares these figures with a run of the app.
+       Positions in metres from the middle of the farm; circles have the rotors' diameters. -->
+  <figure class="farm" aria-labelledby="farm">
+    <div class="farm-top">
+      <div>
+        <h2 id="farm">Sample farm in Denmark</h2>
+        <span class="mono"><span class="old">10 × 660 kW · rotor 47 m</span><span class="new">4 × 4.8 MW · rotor 133 m</span></span>
+      </div>
+      <fieldset class="switch">
+        <legend>Which farm to show</legend>
+        <label><input type="radio" name="farm" id="today">Today</label>
+        <label><input type="radio" name="farm" checked>Repowered</label>
+      </fieldset>
+    </div>
+    <svg class="map" viewBox="-930 -730 1860 1460" role="img" aria-label="Map of the site, with ten small old turbines and four large new ones">
+      <defs>
+        <path id="blade" d="M-4.65 0L-4.98-53.35Q-1.99-56.1 1-52.8L11.95-16.5Q13.61-9.35 5.64-3.85L4.98 0Z"/>
+        <g id="turbine"><circle r="66.5"/><g class="rotor" transform="translate(0 5)"><use href="#blade"/><use href="#blade" transform="rotate(120)"/><use href="#blade" transform="rotate(240)"/><circle r="8.6"/></g></g>
+      </defs>
+      <path class="site" d="M-637-473L-633-434L-622-396L-511-66L-301 550L-282 585L-257 615L-227 640L-192 659L-154 670L-115 674L436 629L475 625L513 613L548 595L578 570L603 539L622 504L633 467L637 428L633 388L622 351L397-312L378-347L353-377L323-402L288-421L-359-659L-397-670L-436-674L-475-670L-513-659L-548-640L-578-615L-603-585L-622-550L-633-512Z"/>
+      <g class="was"><circle cx="-436" cy="-473" r="23.5"/><circle cx="-121" cy="-355" r="23.5"/><circle cx="211" cy="-235" r="23.5"/><circle cx="-325" cy="-143" r="23.5"/><circle cx="-15" cy="-26" r="23.5"/><circle cx="323" cy="97" r="23.5"/><circle cx="-219" cy="165" r="23.5"/><circle cx="96" cy="294" r="23.5"/><circle cx="436" cy="428" r="23.5"/><circle cx="-115" cy="473" r="23.5"/></g>
+      <use class="next" href="#turbine" x="-504" y="-593"/><use class="next" href="#turbine" x="427" y="-132"/><use class="next" href="#turbine" x="-371" y="329"/><use class="next" href="#turbine" x="593" y="501"/>
+    </svg>
+    <dl>
+      <div><dt>Turbines</dt><dd class="old">10<small>V47</small></dd><dd class="new">4<small>was 10</small></dd></div>
+      <div><dt>Rated power</dt><dd class="old">6.6 MW<small>all ten</small></dd><dd class="new">19.2 MW<small>was 6.6 MW</small></dd></div>
+      <div><dt>Energy a year</dt><dd class="old">17.3 GWh<small>after losses</small></dd><dd class="new">73.6 GWh<small>4.3 × today</small></dd></div>
+    </dl>
+    <figcaption>Rotors are drawn to scale. Real turbine positions, invented energies and a 20 MW grid limit. Distances to houses are not applied in this example.</figcaption>
+  </figure>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>From a list of turbines to a new layout</h2>
+    <p>You bring the turbines and their specs. The wind and the neighbours come with the app, and it asks when something is missing.</p>
+    <ol class="chain">
+      <li><b>Your turbines</b><span>CSV file</span></li>
+      <li><b>Wind</b><span>Global Wind Atlas</span></li>
+      <li><b>Neighbours</b><span>OpenStreetMap</span></li>
+      <li><b>Site and distances</b><span>houses, roads, power lines, water</span></li>
+      <li><b>New turbine</b><span>curve or basic specs</span></li>
+      <li><b>Layout search</b><span>number and positions</span></li>
+      <li><b>Report</b><span>to print, CSV, GeoJSON</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap points">
+  <h2>What WindSwap does</h2>
+  <div class="grid">
+    <article><h3>Starts from your real energy</h3><p>Enter what the farm makes today. The wind is corrected until the old farm matches it, so the gain is measured from a number you know.</p><span class="mono">per turbine or whole farm</span></article>
+    <article><h3>Finds how many, and where</h3><p>It adds turbines until the grid limit is reached, the site is full or the next one would add too little. Then it moves them to cut wake losses.</p><span class="mono">grid limit · spacing · wakes</span></article>
+    <article><h3>Knows what is around</h3><p>Over 480,000 wind turbines worldwide come with the app, for the wakes of nearby farms. Houses, roads, power lines and water keep new turbines at a distance you set.</p><span class="mono">OpenStreetMap</span></article>
+    <article><h3>Never guesses a turbine</h3><p>If a rated power, rotor or hub height is missing, it asks. Whatever was left out or not checked is written in the report.</p><span class="mono">every gap listed</span></article>
+  </div>
+</section>
+
+<section class="close">
+  <div class="wrap">
+    <p>Run the sample farm first, then upload your own.</p>
+    <a class="go" href="app/">Open WindSwap <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>© 2026 Nithish Seenivasagam · coderenewables.com · <a href="https://github.com/coderenewables/repower-wind">Source on GitHub</a>, open source except the wake model</p>
+  <p>Wind: <a href="https://doi.org/10.11583/DTU.28955267.v1">Global Wind Atlas 4</a>, DTU, CC BY 4.0. Turbines, houses and roads: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
+  <p>A first study, not a yield assessment.</p>
+</footer>
+</body>
 </html>
