@@ -52,7 +52,11 @@ python3 -m http.server 8000   # then open http://localhost:8000
 ## Privacy
 
 Two buttons contact other servers: "Show the background map" and "Load from OpenStreetMap". Both show
-OpenStreetMap's servers roughly where the site is. The page tells the browser to allow no others.
+OpenStreetMap's servers roughly where the site is. The page tells the browser to send data to no others.
+
+The website counts visits with Cloudflare Web Analytics: the page's address, load times and the browser,
+without cookies. Files, entries and results are not part of it. Cloudflare adds the counter, so a copy
+you run yourself has none.
 
 ## For developers
 

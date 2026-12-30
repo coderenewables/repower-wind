@@ -33,6 +33,17 @@ test("the landing page shows both farms, asks nobody else, and opens the app", a
   await context.close();
 });
 
+test("Cloudflare's visit counter may run on both pages", async () => {
+  for (const url of [server.url, server.app]) {
+    const { page, context } = await open(browser, url);
+    await context.route("https://static.cloudflareinsights.com/**", (route) => route.fulfill({
+      headers: { "access-control-allow-origin": "*" }, contentType: "text/javascript", body: 'fetch("/cdn-cgi/rum", { method: "POST" })',
+    }));
+    await Promise.all([page.waitForRequest("**/cdn-cgi/rum"), page.addScriptTag({ url: "https://static.cloudflareinsights.com/beacon.min.js/v1", type: "module" })]);
+    await context.close();
+  }
+});
+
 test("the landing page fits a phone", async () => {
   const { page, context } = await open(browser, server.url, { size: { width: 340, height: 740 } });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
