@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WindSwap: wind farm repowering</title>
 <meta name="description" content="Plan the repowering of a wind farm: how many new turbines, where, and how much more energy. Free, and it runs in your browser.">
-<!-- No scripts, and nothing from other servers. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<!-- The page has no script of its own. Cloudflare, which serves the site, adds its visit counter. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://static.cloudflareinsights.com; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="app/icon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://windswap.coderenewables.com/">
 <meta property="og:type" content="website">
@@ -106,7 +106,7 @@
 <footer class="wrap foot">
   <p>© 2026 Nithish Seenivasagam · coderenewables.com · <a href="https://github.com/coderenewables/repower-wind">Source on GitHub</a>, open source except the wake model</p>
   <p>Wind: <a href="https://doi.org/10.11583/DTU.28955267.v1">Global Wind Atlas 4</a>, DTU, CC BY 4.0. Turbines, houses and roads: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
-  <p>A first study, not a yield assessment.</p>
+  <p>A first study, not a yield assessment. Cloudflare Web Analytics counts visits, without cookies.</p>
 </footer>
 </body>
 </html>

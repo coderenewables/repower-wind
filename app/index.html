@@ -6,8 +6,9 @@
 <title>WindSwap: wind farm repowering</title>
 <meta name="description" content="Plan the repowering of a wind farm: how many new turbines, where, and how much energy. Runs on your own computer.">
 <!-- The page may only talk to its own server, to OpenStreetMap's map images and to the three
-     Overpass servers. So the browser itself makes sure that uploaded files go nowhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems; base-uri 'none'; form-action 'none'">
+     Overpass servers. So the browser itself makes sure that uploaded files go nowhere else.
+     The one script from elsewhere is the visit counter that Cloudflare adds to the website. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,7 +40,7 @@
 <div id="report" hidden></div>
 <noscript><p class="note">This app needs JavaScript.</p></noscript>
 <footer class="foot">
-  <p>Uploaded files stay on this computer. Wind: <a href="https://doi.org/10.11583/DTU.28955267.v1">Global Wind Atlas 4</a>, DTU, CC BY 4.0. Turbines, houses, roads: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. A first study, not a yield assessment.</p>
+  <p>Uploaded files stay on this computer. Wind: <a href="https://doi.org/10.11583/DTU.28955267.v1">Global Wind Atlas 4</a>, DTU, CC BY 4.0. Turbines, houses, roads: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. A first study, not a yield assessment. Cloudflare Web Analytics counts visits, without cookies.</p>
 </footer>
 </body>
 </html>
