@@ -165,6 +165,7 @@ One topic per pull request, each tested on its own.
 | 17 | Name, logo and address: WindSwap, `windswap.coderenewables.com` | project files saved under the old name still open |
 | 18 | The app at `/app/`, which leaves `/` for a landing page | the browser tests pass at the new place |
 | 19 | Landing page | contacts no other server; its figures are those of the app's sample |
+| 20 | The landing page's fonts in the app | loaded from the app's own server, in the page, the map and the report |
 
 Step 5 needed two small additions to the kernel in its own repository: a WebAssembly build, and
 counting the energy of kept turbines, which it treated only as wake sources.
