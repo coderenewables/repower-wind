@@ -19,7 +19,8 @@ export async function serve() {
     }
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  return { url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  return { url, app: `${url}app/`, close: () => server.close() };
 }
 
 export const { chromium } = createRequire(import.meta.url)("playwright");

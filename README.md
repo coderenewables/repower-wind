@@ -61,7 +61,7 @@ No build step: plain JavaScript modules, a WebAssembly file and data files.
 | Where | What |
 |---|---|
 | `app/js/run.js` | The whole calculation, from the entries to the result |
-| `app/js/ui`, `app/js/main.js` | The page |
+| `app/index.html`, `app/js/ui`, `app/js/main.js` | The app's page |
 | `app/wasm` | The wake kernel, compiled |
 | `data/turbines`, `data/wind` | The turbine list and the wind, with how to refresh them |
 | `docs/PLAN.md` | Decisions, method and sources |
