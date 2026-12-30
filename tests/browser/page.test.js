@@ -31,6 +31,8 @@ test("from the sample to a result, a change, and a saved project", async () => {
   const { page, errors, asked, context } = await open(browser, server.app);
   await sample(page);
   assert.ok(!asked.some((u) => u.startsWith("https:")), "nothing outside is asked before the user wants it");
+  const fonts = await page.evaluate(() => document.fonts.ready.then((all) => [...all].filter((f) => f.status === "loaded").map((f) => f.family.replaceAll('"', ""))));
+  assert.deepEqual(fonts.sort(), ["Archivo", "Atkinson Hyperlegible Next", "IBM Plex Mono"]);
   await press(page, "Load from OpenStreetMap");
   await page.getByText("4 features from OpenStreetMap").waitFor();
   await calculate(page);

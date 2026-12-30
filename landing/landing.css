@@ -1,8 +1,4 @@
 /* The landing page. Colours, type and order of the sections follow WattOdds' landing page. */
-@font-face { font-family: "Archivo"; src: url("../fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../fonts/atkinson.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("../fonts/plex-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("../fonts/plex-mono-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 :root {
   --paper: #f2f5f5; --surface: #fff; --sunk: #e8edee; --ground: #eef2f3; --raised: #fff; --ink: #10212a; --ink-2: #44565f; --ink-3: #8b9ca6; --line: #d5dde0;
   --accent: #d9480f; --accent-ink: #b23a0b; --accent-wash: #fcebe2; --on-accent: #fff;
