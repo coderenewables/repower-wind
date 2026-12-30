@@ -239,7 +239,7 @@ async function run() {
   const { edits } = state;
   drawRun();
   try {
-    kernel ??= compile(await (await fetch(new URL("../app/wasm/wake.wasm", DATA))).arrayBuffer());
+    kernel ??= compile(await (await fetch(new URL("../wasm/wake.wasm", import.meta.url))).arrayBuffer());
     const result = await calculate(structuredClone(project), {
       module: await kernel,
       makePool: (setup, size = cores) => {

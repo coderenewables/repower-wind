@@ -17,7 +17,7 @@ after(async () => {
 const press = (page, name) => page.getByRole("button", { name, exact: true }).click();
 
 test("report, print and exports of a run", async () => {
-  const { page, errors, context } = await open(browser, server.url);
+  const { page, errors, context } = await open(browser, server.app);
   await press(page, "Try it with a sample");
   await press(page, "Use these turbines");
   await page.getByText("other turbines in OpenStreetMap").waitFor();

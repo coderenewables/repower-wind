@@ -61,7 +61,8 @@ No build step: plain JavaScript modules, a WebAssembly file and data files.
 | Where | What |
 |---|---|
 | `app/js/run.js` | The whole calculation, from the entries to the result |
-| `app/js/ui`, `app/js/main.js` | The page |
+| `app/index.html`, `app/js/ui`, `app/js/main.js` | The app's page |
+| `index.html`, `landing` | The landing page |
 | `app/wasm` | The wake kernel, compiled |
 | `data/turbines`, `data/wind` | The turbine list and the wind, with how to refresh them |
 | `docs/PLAN.md` | Decisions, method and sources |
@@ -91,5 +92,6 @@ adds two security headers.
 | Code | [Apache 2.0](LICENSE) |
 | `app/wasm/wake.wasm` | [Proprietary](app/wasm/LICENSE.md): not covered by the Apache licence |
 | `app/vendor/leaflet` | [BSD 2-Clause](app/vendor/leaflet/LICENSE) |
+| `fonts` | SIL Open Font License 1.1: [Archivo](fonts/LICENSE-archivo.txt), [Atkinson Hyperlegible Next](fonts/LICENSE-atkinson.txt), [IBM Plex Mono](fonts/LICENSE-plex-mono.txt) |
 | `data/turbines`, `samples` | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0 |
 | `data/wind` | Global Wind Atlas 4 and Generalized Wind Climates, DTU, CC BY 4.0; [changes](data/wind/LICENSE.md) |
