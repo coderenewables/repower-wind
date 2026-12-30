@@ -23,9 +23,24 @@ let project = newProject();
 let map;
 let kernel;
 
+// Leaving a field for a button changes the project between the press and the click. A button drawn
+// anew in between would miss the click, so the drawing waits for it.
+const waiting = new Set();
+let pressed = false;
+addEventListener("mousedown", (e) => { pressed = Boolean(e.target.closest("button, a, summary, .check, .map")); }, true);
+for (const end of ["mouseup", "dragend", "contextmenu"]) {
+  addEventListener(end, () => setTimeout(() => {
+    pressed = false;
+    const draws = [...waiting];
+    waiting.clear();
+    draws.forEach((draw) => draw());
+  }), true);
+}
+const afterClick = (draw) => (pressed ? waiting.add(draw) : draw());
+
 // ---------------------------------------------------------------- what the user can do
 const act = {
-  redraw: drawSteps,
+  redraw: () => afterClick(drawSteps),
 
   /** `preset`: what else the sample comes with; an uploaded file never brings specs of its own. */
   openLayout(name, text, preset = {}) {
@@ -75,10 +90,11 @@ const act = {
     }
   },
 
-  saveCsv: () => save(fileName("new-layout.csv"), "text/csv", layoutCsv(project, state.result)),
-  saveGeoJson: () => save(fileName("new-layout.geojson"), "application/geo+json", layoutGeoJson(project, state.result)),
+  saveCsv: () => state.stale || save(fileName("new-layout.csv"), "text/csv", layoutCsv(project, state.result)),
+  saveGeoJson: () => state.stale || save(fileName("new-layout.geojson"), "application/geo+json", layoutGeoJson(project, state.result)),
 
   openReport() {
+    if (state.stale) return;
     state.report = true;
     draw();
     scrollTo(0, 0);
@@ -103,7 +119,7 @@ const act = {
   changed() {
     state.edits++;
     if (state.result) state.stale = true;
-    refresh();
+    afterClick(refresh);
   },
 
   toggleKeep(id) {
@@ -228,6 +244,7 @@ function opened() {
 
 // ---------------------------------------------------------------- the calculation
 async function run() {
+  if (problemsOf(project).length) return;
   const pools = new Set();
   const cores = Math.max(1, Math.min((navigator.hardwareConcurrency || 2) - 1, 8));
   const stage = h("span", {});

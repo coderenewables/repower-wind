@@ -35,8 +35,8 @@ export const MAP_DATA = { osm3s: { timestamp_osm_base: "2026-12-29T00:00:00Z" },
 ] };
 
 /** Opens the app; collects everything that goes wrong and every address asked. */
-export async function open(browser, url, { size = { width: 1280, height: 900 }, overpass = MAP_DATA, scheme = "light", scale = 1 } = {}) {
-  const context = await browser.newContext({ viewport: size, colorScheme: scheme, deviceScaleFactor: scale, acceptDownloads: true });
+export async function open(browser, url, { size = { width: 1280, height: 900 }, overpass = MAP_DATA, scheme = "light", scale = 1, hasTouch = false } = {}) {
+  const context = await browser.newContext({ viewport: size, colorScheme: scheme, deviceScaleFactor: scale, hasTouch, acceptDownloads: true });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const errors = [];

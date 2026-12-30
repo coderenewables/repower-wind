@@ -91,6 +91,26 @@ test("a site that grows after the houses were loaded is not called checked", asy
   await context.close();
 });
 
+test("a click right after typing counts, by mouse and by touch", async () => {
+  const { page, errors, context } = await open(browser, server.app, { hasTouch: true });
+  await sample(page);
+  await page.getByLabel("Export limit").fill("10");
+  await calculate(page);
+  assert.equal(await tile(page, "Turbines"), "2");
+  await page.getByLabel("Name of the farm").fill("Another name");
+  await page.getByRole("button", { name: "Calculate again" }).tap();
+  await page.getByRole("button", { name: "Stop" }).waitFor();
+  await page.getByRole("button", { name: "Calculate again" }).waitFor({ timeout: 90000 });
+  assert.equal(await page.getByText("You changed something since").count(), 0);
+  // the click must not run what the change made incomplete, nor open the old report
+  await page.locator(".card", { hasText: "New turbine" }).getByLabel("Rated power").fill("");
+  await press(page, "Open the report");
+  await page.getByText("New turbine: enter the rated power").waitFor();
+  assert.ok(await page.locator("#report").isHidden());
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test("a run can be stopped, and started again", async () => {
   const { page, errors, context } = await open(browser, server.app);
   await sample(page);
